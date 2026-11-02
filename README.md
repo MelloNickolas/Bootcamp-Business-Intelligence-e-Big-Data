@@ -73,19 +73,33 @@ Uma linha por venda, sem nomes de clientes:
 
 ---
 
+## 🖼️ A planilha
+
+> As imagens usam **dados fictícios** (267 vendas de 01/08 a 31/10/2026), gerados só para montar e testar o painel. Não são dados reais da Virtuau Modas.
+
+**Aba Instruções:** passo a passo para a proprietária registrar uma venda pelo celular.
+
+![Aba Instruções da planilha](Readme%20Assets/01-planilha-instrucoes.png)
+
+**Aba Vendas:** uma linha por venda, com listas suspensas para evitar erro de digitação. As colunas ID e Faixa de preço se preenchem sozinhas.
+
+![Aba Vendas da planilha](Readme%20Assets/02-planilha-vendas.png)
+
+---
+
 ## 🗓️ Plano e status
 
 | Etapa | O que será feito | Prazo | Status |
 |---|---|---|---|
 | 1 | Contato e levantamento com a proprietária, autorização de uso dos dados | 25/10/2026 | ✅ Concluída |
-| 2 | Planilha única e digitação de 3 meses de caderninho; primeira versão mostrada à proprietária | até 05/11/2026 | 🔄 Em andamento |
+| 2 | Planilha única e digitação de 3 meses de caderninho; primeira versão mostrada à proprietária | em andamento | 🔄 Planilha no Google Sheets, base fictícia e script de tratamento prontos; falta a digitação dos dados reais |
 | 3 | Limpeza e análise exploratória em Python (pandas) | até 15/11/2026 | ⏳ Pendente |
 | 4 | Painel em Looker Studio e ajustes com o retorno da proprietária | até 25/11/2026 | ⏳ Pendente |
 | 5 | Relatório final, código-fonte e apresentação | entrega 03/12, apresentação 04 ou 05/12 | ⏳ Pendente |
 
 **Entregas do módulo**
 
-- **Entrega 1** (proposta, 06/11/2026): [Relatório-Inicial](Relatórios%20de%20Entrega/Relatório-Inicial.docx)
+- **Entrega 1** (proposta, 06/11/2026): ✅ entregue. [Relatório-Inicial](Relatórios%20de%20Entrega/Relatório-Inicial.docx)
 - **Entrega 2** (relatório final, 03/12/2026): [Relatório-Final](Relatórios%20de%20Entrega/Relatório-Final.docx), em preenchimento
 
 ---
@@ -109,19 +123,36 @@ Uma linha por venda, sem nomes de clientes:
 ```text
 .
 ├── README.md
+├── requirements.txt
+├── Dados/
+│   ├── Virtuau_Vendas_Modelo.xlsx    # modelo vazio (abas Instruções, Vendas, Tratada, Listas)
+│   └── Virtuau_Vendas_Base.xlsx      # mesma planilha com 267 vendas FICTÍCIAS, para testes
+├── scripts/
+│   ├── gerar_planilha.py             # gera o modelo (use --ficticio para gerar a base de teste)
+│   ├── gerar_dados_ficticios.py      # vendas fictícias de ago a out/2026
+│   └── tratamento.py                 # limpa a aba Vendas e gera a base do painel
+├── Readme Assets/                    # imagens usadas neste README
 └── Relatórios de Entrega/
     ├── Relatório-Inicial.docx        # Entrega 1 (proposta)
     ├── Relatório-Final.docx          # Entrega 2 (em preenchimento)
     └── Conversas com Empresa/        # evidência do contato inicial
 ```
 
-Conforme o projeto avançar, entram aqui as pastas de dados tratados e de notebooks.
+### Como rodar o tratamento
+
+```bash
+pip install -r requirements.txt
+python scripts/tratamento.py caminho/da/planilha.xlsx -o Dados/vendas_tratadas.csv
+```
+
+O script lê a aba `Vendas` (ou um CSV exportado do Sheets), remove linhas vazias e duplicadas, converte datas e valores, cria faixa de preço, dia da semana e o valor de fiado em aberto, e gera o CSV que vai para a aba `Tratada`. Os dados reais da loja não ficam no repositório, só o modelo vazio e a base fictícia.
 
 ---
 
 ## 🔒 Privacidade
 
-- Os dados **não contêm nomes de clientes**.
+- Os dados reais **não contêm nomes de clientes**.
+- Os arquivos de `Dados/` e as imagens deste README são **fictícios**, criados para teste.
 - A proprietária autorizou o uso dos dados, a citação da loja e da cidade (Macatuba) no relatório e o retorno sobre o painel antes da entrega final.
 - Este repositório não publica dados identificáveis de clientes.
 
@@ -130,7 +161,7 @@ Conforme o projeto avançar, entram aqui as pastas de dados tratados e de notebo
 ## 👤 Autor
 
 **Nickolas Passos Homem de Mello**
-Ciência da Computação (EAD), UNISAGRADO. Projeto individual (Grupo 4).
+Ciência da Computação (EAD), UNISAGRADO. Grupo 4, desenvolvido apenas por mim.
 Professor responsável: Roque Maitino Neto.
 
 [GitHub: MelloNickolas](https://github.com/MelloNickolas)
