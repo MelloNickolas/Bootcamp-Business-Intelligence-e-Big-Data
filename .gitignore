@@ -1,0 +1,6 @@
+# Dados reais da Virtuau Modas: nunca versionar
+Dados/reais/
+Dados/vendas_tratadas.csv
+Dados/clientes_ficticios_coluna_L.txt
+__pycache__/
+*.pyc

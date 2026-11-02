@@ -29,7 +29,7 @@ Projeto extensionista do **Bootcamp Business Intelligence e Big Data** (UNISAGRA
 
 ### A solução
 
-Uma **base única de vendas e fiados** que a proprietária alimenta pelo celular, tratada em Python e exibida em um **painel interativo** que ela abre a qualquer hora, sem mudar a rotina de anotar cada venda na hora.
+Uma **base única de vendas e fiados** que a proprietária alimenta pelo celular, tratada automaticamente por fórmulas e exibida em um **painel interativo** que ela abre a qualquer hora, sem mudar a rotina de anotar cada venda na hora.
 
 O painel deve ajudar a responder:
 
@@ -46,30 +46,33 @@ O painel deve ajudar a responder:
 ```mermaid
 flowchart LR
     A["📱 Proprietária registra<br/>cada venda no Google Sheets"] --> B["🗂️ Aba de digitação<br/>(dados brutos)"]
-    B --> C["🐍 Python + pandas<br/>limpeza e análise exploratória"]
-    C --> D["🗂️ Aba tratada<br/>(dados prontos)"]
-    D --> E["📊 Looker Studio<br/>painel interativo"]
+    B --> C["⚙️ Fórmulas do Sheets<br/>(sem ninguém rodar nada)"]
+    C --> D["🗂️ Aba Tratada<br/>(dados prontos)"]
+    D --> E["📊 Looker Studio / Data Studio<br/>painel interativo"]
     E --> F["📱 Proprietária consulta<br/>pelo celular"]
 ```
 
-A Flaviane só digita. O tratamento é feito por mim, e o painel lê a aba tratada e se atualiza sozinho.
+**Tudo é automático.** A Flaviane só digita na aba `Vendas`. A aba `Tratada` se recalcula sozinha por fórmulas ([scripts/formulas_aba_tratada.md](scripts/formulas_aba_tratada.md)), e o painel lê essa aba e se atualiza em minutos, sem script nem intervenção. O Python (`scripts/tratamento.py`) fica como apoio: faz a análise exploratória e valida que as fórmulas dão o mesmo resultado.
 
 ---
 
 ## 🗃️ Modelo de dados
 
-Uma linha por venda, sem nomes de clientes:
+Uma linha por venda. A planilha real da proprietária pode ter uma coluna de cliente, que é privada e **nunca** vai para este repositório.
 
-| Campo | Descrição |
+| Campo (aba Vendas) | Descrição |
 |---|---|
-| `data` | Data da venda |
-| `origem` | WhatsApp, Instagram ou caderninho |
-| `tipo_peca` | Top, cropped, vestido etc. |
-| `faixa_preco` | Faixa de preço da peça |
-| `valor` | Valor da venda |
-| `forma_pagamento` | À vista, Pix, cartão ou fiado |
-| `situacao_fiado` | Em aberto ou pago, e data do recebimento |
-| `evento` | Black Friday, data comemorativa ou nenhum |
+| Data da venda | Quando a venda aconteceu |
+| Origem | WhatsApp, Instagram ou caderninho |
+| Tipo de peça | Top, cropped, vestido etc. |
+| Valor (R$) | Valor da venda |
+| Forma de pagamento | Pix, cartão, dinheiro ou fiado |
+| Situação do fiado | Em aberto ou pago |
+| Data prevista / do pagamento | Controle de cobrança do fiado |
+| Evento | Black Friday, data comemorativa ou nenhum |
+| Faixa de preço | Calculada sozinha a partir do valor |
+
+A aba **Tratada** (calculada por fórmulas) acrescenta mês, dia da semana, se é fiado, dias em aberto e valor em aberto.
 
 ---
 
@@ -87,14 +90,41 @@ Uma linha por venda, sem nomes de clientes:
 
 ---
 
+## 📊 O painel
+
+> As imagens abaixo usam **dados fictícios**. O painel real da loja é privado e só a proprietária e o autor têm acesso.
+
+O painel é feito no Data Studio (antigo Looker Studio), lê a aba `Tratada` e se atualiza sozinho em poucos minutos a cada venda digitada.
+
+**O que ele mostra**
+
+| Bloco | Para que serve |
+|---|---|
+| Vendas, Faturamento e Fiado em aberto | Visão rápida dos números do período |
+| Vendas por mês | Ver se a loja está crescendo ou caindo |
+| Faturamento por dia da semana | Saber em que dias vender mais e quando divulgar |
+| Origem dos pedidos | Comparar WhatsApp, Instagram e caderninho |
+| Fiado em aberto por cliente, com total | Saber quem cobrar primeiro e quanto há a receber |
+| Filtro de mês | Ver os números de um mês específico |
+
+**Visão geral no computador**
+
+![Visão geral do painel no computador](Readme%20Assets/03-Dashboard-Overview.png)
+
+**Visão no celular**, que é como a proprietária consulta no dia a dia:
+
+![Painel aberto no celular](Readme%20Assets/04-Dashboard-Mobile.jpeg)
+
+---
+
 ## 🗓️ Plano e status
 
 | Etapa | O que será feito | Prazo | Status |
 |---|---|---|---|
 | 1 | Contato e levantamento com a proprietária, autorização de uso dos dados | 25/10/2026 | ✅ Concluída |
 | 2 | Planilha única e digitação de 3 meses de caderninho; primeira versão mostrada à proprietária | em andamento | 🔄 Planilha no Google Sheets, base fictícia e script de tratamento prontos; falta a digitação dos dados reais |
-| 3 | Limpeza e análise exploratória em Python (pandas) | até 15/11/2026 | ⏳ Pendente |
-| 4 | Painel em Looker Studio e ajustes com o retorno da proprietária | até 25/11/2026 | ⏳ Pendente |
+| 3 | Tratamento dos dados (fórmulas na aba Tratada) e análise exploratória em Python (pandas) | até 15/11/2026 | ✅ Tratamento automático pronto; análise exploratória pendente |
+| 4 | Painel em Looker Studio e ajustes com o retorno da proprietária | até 25/11/2026 | 🔄 Painel montado e automático; falta o retorno da proprietária |
 | 5 | Relatório final, código-fonte e apresentação | entrega 03/12, apresentação 04 ou 05/12 | ⏳ Pendente |
 
 **Entregas do módulo**
@@ -109,10 +139,13 @@ Uma linha por venda, sem nomes de clientes:
 | Uso | Ferramenta |
 |---|---|
 | Registro das vendas | Google Sheets |
-| Tratamento e análise | Python, pandas, Jupyter |
+| Tratamento automático | Fórmulas do Google Sheets (aba Tratada) |
+| Análise e validação | Python, pandas |
 | Painel interativo | Looker Studio |
 | Contato com a proprietária | WhatsApp |
 | Versionamento | Git e GitHub |
+
+> O Looker Studio foi renomeado para **Data Studio** pelo Google; é a mesma ferramenta.
 
 > **Por que não Power BI?** Compartilhar o painel com a proprietária exigiria licença Pro dos dois lados e e-mail institucional. O Looker Studio é gratuito, abre bem no celular e se atualiza sozinho.
 
@@ -123,6 +156,7 @@ Uma linha por venda, sem nomes de clientes:
 ```text
 .
 ├── README.md
+├── .gitignore                        # impede dados reais de irem para o GitHub
 ├── requirements.txt
 ├── Dados/
 │   ├── Virtuau_Vendas_Modelo.xlsx    # modelo vazio (abas Instruções, Vendas, Tratada, Listas)
@@ -130,7 +164,9 @@ Uma linha por venda, sem nomes de clientes:
 ├── scripts/
 │   ├── gerar_planilha.py             # gera o modelo (use --ficticio para gerar a base de teste)
 │   ├── gerar_dados_ficticios.py      # vendas fictícias de ago a out/2026
-│   └── tratamento.py                 # limpa a aba Vendas e gera a base do painel
+│   ├── formulas_aba_tratada.md       # fórmulas que tratam os dados dentro do Sheets
+│   ├── tratamento.py                 # versão em Python do tratamento (análise e conferência)
+│   └── validar_tratada.py            # confere se as fórmulas batem com o Python
 ├── Readme Assets/                    # imagens usadas neste README
 └── Relatórios de Entrega/
     ├── Relatório-Inicial.docx        # Entrega 1 (proposta)
@@ -138,23 +174,29 @@ Uma linha por venda, sem nomes de clientes:
     └── Conversas com Empresa/        # evidência do contato inicial
 ```
 
-### Como rodar o tratamento
+### Montar o tratamento no Sheets
+
+Cole as fórmulas de [scripts/formulas_aba_tratada.md](scripts/formulas_aba_tratada.md) na linha 2 da aba `Tratada`, uma por coluna. Daí em diante a aba se atualiza sozinha a cada venda digitada, e o painel lê dela.
+
+### Conferir com o Python (opcional)
 
 ```bash
 pip install -r requirements.txt
 python scripts/tratamento.py caminho/da/planilha.xlsx -o Dados/vendas_tratadas.csv
+python scripts/validar_tratada.py caminho/da/planilha.xlsx Dados/tratada_sheets.csv
 ```
 
-O script lê a aba `Vendas` (ou um CSV exportado do Sheets), remove linhas vazias e duplicadas, converte datas e valores, cria faixa de preço, dia da semana e o valor de fiado em aberto, e gera o CSV que vai para a aba `Tratada`. Os dados reais da loja não ficam no repositório, só o modelo vazio e a base fictícia.
+`tratamento.py` faz o mesmo tratamento em pandas (remove linhas vazias e duplicadas, converte datas e valores, calcula faixa de preço, dia da semana e fiado em aberto). `validar_tratada.py` compara o resultado com a aba `Tratada` exportada em CSV e confirma que as fórmulas batem com o Python. Os dados reais da loja não ficam no repositório, só o modelo vazio e a base fictícia.
 
 ---
 
 ## 🔒 Privacidade
 
-- Os dados reais **não contêm nomes de clientes**.
-- Os arquivos de `Dados/` e as imagens deste README são **fictícios**, criados para teste.
+- A planilha e o painel reais ficam no Drive da proprietária e só ela e o autor têm acesso. Elas podem conter o nome dos clientes.
+- Os arquivos de `Dados/` e as imagens deste README são **fictícios**, criados para teste. Dados reais ficam fora do GitHub (`.gitignore`).
+- Prints do painel real, com nomes de clientes, não são publicados aqui.
 - A proprietária autorizou o uso dos dados, a citação da loja e da cidade (Macatuba) no relatório e o retorno sobre o painel antes da entrega final.
-- Este repositório não publica dados identificáveis de clientes.
+- Este repositório não publica dados identificáveis de clientes nem da proprietária.
 
 ---
 

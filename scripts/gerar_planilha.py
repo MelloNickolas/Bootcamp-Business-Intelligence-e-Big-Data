@@ -102,7 +102,7 @@ for i, t in enumerate(cab_t, start=1):
     c = ws_t.cell(row=1, column=i, value=t)
     c.fill, c.font = VERDE, BRANCO
     ws_t.column_dimensions[c.column_letter].width = 18
-ws_t["A3"] = "Esta aba é gerada pelo script scripts/tratamento.py. Não digite aqui."
+ws_t["A3"] = "Esta aba é calculada por fórmulas (scripts/formulas_aba_tratada.md). Não digite aqui."
 ws_t["A3"].font = Font(italic=True, color="888888")
 
 # ---------- Instruções ----------

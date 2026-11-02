@@ -22,6 +22,7 @@ COLUNAS = {
     "Data prevista de pagamento": "data_prevista",
     "Data do pagamento": "data_pagamento",
     "Evento": "evento",
+    "Cliente": "cliente",  # opcional: só existe na planilha da proprietária
 }
 DIAS = ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"]
 
@@ -44,7 +45,10 @@ def ler(caminho: Path) -> pd.DataFrame:
 
 def tratar(bruto: pd.DataFrame, hoje=None) -> pd.DataFrame:
     hoje = pd.Timestamp(hoje or pd.Timestamp.today().normalize())
-    df = bruto[list(COLUNAS)].rename(columns=COLUNAS)
+    cols = [c for c in COLUNAS if c in bruto.columns]
+    df = bruto[cols].rename(columns=COLUNAS)
+    if "cliente" not in df:
+        df["cliente"] = pd.NA
     df = df.dropna(subset=["data", "valor"]).copy()  # linhas vazias do modelo
 
     df["data"] = pd.to_datetime(df["data"], dayfirst=True, errors="coerce")
@@ -56,7 +60,7 @@ def tratar(bruto: pd.DataFrame, hoje=None) -> pd.DataFrame:
     df["valor"] = pd.to_numeric(df["valor"], errors="coerce")
     df = df.dropna(subset=["data", "valor"])
 
-    for c in ("origem", "tipo_peca", "forma_pagamento", "situacao_fiado", "evento"):
+    for c in ("origem", "tipo_peca", "forma_pagamento", "situacao_fiado", "evento", "cliente"):
         df[c] = df[c].astype("string").str.strip()
     df["evento"] = df["evento"].fillna("Nenhum")
     df = df.drop_duplicates()
@@ -75,7 +79,7 @@ def tratar(bruto: pd.DataFrame, hoje=None) -> pd.DataFrame:
     df["valor_em_aberto"] = df["valor"].where(aberto, 0.0)
 
     ordem = ["id", "data", "ano_mes", "dia_semana", "origem", "tipo_peca", "faixa_preco", "valor",
-             "forma_pagamento", "eh_fiado", "situacao_fiado", "dias_em_aberto", "valor_em_aberto", "evento"]
+             "forma_pagamento", "eh_fiado", "situacao_fiado", "dias_em_aberto", "valor_em_aberto", "evento", "cliente"]
     return df[ordem]
 
 
